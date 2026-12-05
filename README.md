@@ -1,23 +1,56 @@
-# Atenção: 
-*Para acompanhar o projeto em estado de desenvolvimento, acesse a branch develop*
-
----
-
 # EduAlerta
 
 **Sistema de monitoramento de frequência escolar e identificação de risco de evasão.**
 
-O EduAlerta é uma aplicação web desenvolvida com o objetivo de auxiliar instituições de ensino no acompanhamento da frequência dos alunos, identificando possíveis situações de risco de evasão escolar.
+O EduAlerta é uma aplicação web desenvolvida para apoiar instituições de ensino no acompanhamento da frequência escolar e na identificação antecipada de situações que podem indicar risco de evasão. A plataforma reúne informações de alunos, turmas, matrículas, períodos letivos, frequência, alertas e intervenções em um único sistema.
 
-A plataforma permite organizar os dados escolares, gerenciar alunos, turmas, matrículas e períodos letivos. O backend também permite criar e fechar semanas por turma, registrar aulas realizadas por dia, lançar faltas não justificadas e justificadas por matrícula, consultar a frequência acumulada de uma matrícula e gerar ou atualizar automaticamente alertas por aluno e período letivo quando um fechamento semanal é concluído.
+A solução permite acompanhar a trajetória escolar dos alunos, registrar aulas realizadas e faltas, calcular indicadores de frequência, classificar situações de risco e organizar as ações realizadas pela instituição. Também oferece recursos para gerenciar responsáveis, enviar notificações por e-mail, registrar encaminhamentos e consultar relatórios individuais.
 
-A consulta e a resolução manual de alertas estão disponíveis na API. O registro e a consulta do histórico de acompanhamentos, o cadastro e a associação de responsáveis, o envio de notificações por e-mail, o gerenciamento de encaminhamentos e a geração de relatórios individuais estão implementados no backend e integrados ao frontend.
+O sistema utiliza autenticação pelo Supabase Auth, controle de acesso por perfil e uma API REST para centralizar as regras de negócio e a persistência dos dados. A interface web integra os recursos disponíveis e apresenta indicadores consolidados para apoiar o acompanhamento da rotina escolar.
 
-O sistema busca utilizar a tecnologia como ferramenta de apoio à gestão escolar e à prevenção da evasão, facilitando a identificação antecipada de situações que exigem atenção e o registro das intervenções realizadas pela instituição.
+## Objetivos do projeto
 
->  **Status: Em desenvolvimento.** O backend possui autenticação, gerenciamento escolar, fechamento semanal, frequência por matrícula, consulta de frequência acumulada, cálculo percentual, geração/atualização automática e resolução manual de alertas, cadastro e associação de responsáveis, notificações por e-mail, encaminhamentos e acompanhamentos independentes da resolução do alerta. O frontend integra esses módulos, além do painel de indicadores. O módulo de relatórios individuais já possui endpoint no backend e integração no frontend; a exportação utiliza a impressão do navegador, com opção de salvar como PDF.
+- Centralizar o gerenciamento de alunos, turmas, matrículas e períodos letivos.
+- Facilitar o registro e a consulta da frequência escolar, distinguindo faltas justificadas e não justificadas.
+- Calcular a frequência acumulada e identificar alunos que atingem faixas de risco.
+- Gerar e atualizar alertas por aluno e período letivo, permitindo a consulta e a resolução manual.
+- Apoiar o acompanhamento das situações identificadas por meio do registro de intervenções.
+- Manter os dados dos responsáveis associados aos alunos e permitir o envio de notificações por e-mail.
+- Registrar encaminhamentos relacionados aos alertas e acompanhar sua situação.
+- Disponibilizar relatórios individuais com o histórico escolar e os registros relacionados ao acompanhamento do aluno.
+- Aplicar autenticação e permissões de acesso adequadas aos usuários da instituição.
 
----
+## Funcionalidades do sistema
+
+### Gestão escolar e de usuários
+
+O sistema permite autenticar usuários por meio do Supabase Auth e validar sua identidade na aplicação. Os perfis disponíveis são `ADM` e `SECRETARIA`. Conforme as permissões de cada perfil, é possível consultar usuários, cadastrar contas de secretaria, atualizar dados e ativar ou desativar contas.
+
+A gestão escolar contempla o cadastro, a consulta, a edição e a alteração de status de alunos, turmas e períodos letivos. O gerenciamento de matrículas permite registrar vínculos entre alunos e turmas, consultar o histórico escolar, encerrar matrículas e realizar transferências sem perder os vínculos anteriores.
+
+### Frequência escolar
+
+A frequência é organizada por fechamentos semanais associados a uma turma e a um período letivo. Cada fechamento reúne os dias da semana e as quantidades de aulas realizadas. Para cada matrícula, podem ser registradas faltas não justificadas e justificadas.
+
+O sistema valida os vínculos entre matrícula, turma e semana, verifica se as faltas não ultrapassam as aulas realizadas e impede alterações depois que o fechamento é concluído. Também disponibiliza a consulta da frequência acumulada por matrícula.
+
+### Identificação e acompanhamento de risco
+
+Ao concluir um fechamento semanal, o sistema calcula o percentual de faltas não justificadas por aluno e período letivo e cria ou atualiza o alerta correspondente. A classificação utiliza as faixas `PREVENTIVO` e `CRITICO`. Os alertas podem ser consultados com filtros e resolvidos manualmente por usuários autorizados.
+
+Os acompanhamentos registram intervenções relacionadas a um alerta, incluindo tipo, descrição, resultado, data e usuário responsável. O registro de um acompanhamento é independente da resolução do alerta.
+
+### Responsáveis, notificações e encaminhamentos
+
+A plataforma permite cadastrar responsáveis, atualizar seus dados, alterar seu status e associá-los aos alunos, incluindo a identificação do responsável principal. Usuários autorizados podem iniciar o envio de notificações por e-mail aos responsáveis associados a um alerta. O sistema mantém o histórico dos envios e permite tentar novamente notificações que apresentaram falha.
+
+Também é possível registrar encaminhamentos relacionados aos alertas e atualizar sua situação ao longo do acompanhamento.
+
+### Painel e relatórios
+
+O painel apresenta indicadores de alunos ativos, matrículas ativas, fechamentos concluídos e alertas ativos, além de destacar alertas recentes. Esses indicadores são calculados pela interface a partir dos dados disponibilizados pela API; não há um endpoint específico de dashboard.
+
+Os relatórios individuais consolidam informações do aluno, histórico de matrículas, mudanças de turma, frequência, responsáveis, alertas, notificações, acompanhamentos e encaminhamentos. A interface permite imprimir o relatório ou utilizar a opção do navegador para salvá-lo em PDF.
 
 ## Integrantes do projeto
 
@@ -27,256 +60,6 @@ O sistema busca utilizar a tecnologia como ferramenta de apoio à gestão escola
 - Itamar Kauan
 - Pedro Cauã Vicente
 - Miguel Azevedo
-
----
-
-## Estado atual do desenvolvimento
-
-O desenvolvimento do EduAlerta acontece de forma incremental. Esta seção apresenta o estado dos módulos considerando o backend e o frontend disponíveis no projeto.
-
-### Implementado no backend
-
-- Integração com Supabase Auth para autenticação por JWT.
-- Validação dos tokens pelo Spring Security como OAuth2 Resource Server.
-- Associação do usuário autenticado ao registro local da tabela `tb_usuario`.
-- Bloqueio de contas inativas.
-- Bloqueio de usuários que ainda precisam trocar a senha temporária.
-- Cadastro administrativo de usuários com perfil `SECRETARIA`.
-- Geração de senhas temporárias e envio por e-mail.
-- Consulta, edição de nome, desativação e reativação de usuários conforme as regras de perfil.
-- CRUD de alunos, incluindo alteração de status.
-- CRUD de turmas, incluindo alteração de status e validação do ano letivo.
-- CRUD de períodos letivos, incluindo alteração de status e validação das datas.
-- Gerenciamento de matrículas, incluindo cadastro, consulta, encerramento e transferência entre turmas.
-- Tratamento centralizado de erros de validação, regras de negócio, acesso negado e recursos não encontrados.
-- Cadastro, consulta e fechamento de semanas por turma e período letivo.
-- Registro, edição e remoção da quantidade de aulas realizadas em cada dia da semana, inclusive zero aulas.
-- Registro, consulta, edição e remoção de frequência semanal por matrícula, separando faltas não justificadas e justificadas.
-- Validações de vínculo da matrícula com a turma e com o intervalo semanal, limites de faltas em relação às aulas realizadas e bloqueio de alterações após o fechamento.
-- Consulta da frequência acumulada de uma matrícula, considerando somente faltas não justificadas e registros de fechamentos `FECHADO` dentro do intervalo da matrícula.
-- Cálculo do percentual de faltas não justificadas por aluno e período letivo.
-- Geração e atualização automática de alertas ao fechar uma semana.
-- Consulta de alertas com filtros opcionais por aluno, período letivo, nível e situação.
-- Resolução manual de alertas por meio de endpoint próprio, disponível para os perfis `ADM` e `SECRETARIA`.
-- Cadastro de acompanhamentos vinculados a um alerta e ao usuário autenticado, com tipo, descrição, resultado e data/hora.
-- Consulta do histórico de acompanhamentos por alerta, ordenado do mais recente para o mais antigo.
-- Geração de relatório individual por aluno, consolidando matrículas, frequência, mudanças de turma, responsáveis, alertas, notificações, acompanhamentos e encaminhamentos.
-- O registro de acompanhamento é independente da resolução manual do alerta.
-
-### Implementado ou integrado no frontend
-
-- Tela de login integrada ao Supabase Auth.
-- Validação posterior do usuário autenticado pela API.
-- Proteção das páginas internas por sessão, perfil permitido e situação da conta.
-- Redirecionamento para troca obrigatória de senha no primeiro acesso.
-- Consulta do usuário autenticado por `GET /usuarios/me`.
-- Gestão de usuários integrada à API.
-- Cadastro de secretarias por ADM.
-- Alteração de nome e ativação/desativação de contas.
-- Gestão de alunos integrada à API: cadastro, listagem, pesquisa, edição e alteração de status.
-- Gestão de turmas integrada à API: cadastro, listagem, pesquisa, edição e alteração de status.
-- Gestão de matrículas integrada à API: cadastro, listagem, pesquisa, encerramento e transferência.
-- Gestão de períodos letivos integrada à API: cadastro, listagem, edição e alteração de status.
-- Gestão de fechamentos semanais e frequências integrada à API: criação e consulta de fechamentos, registro/edição/remoção de dias, lançamento/edição/remoção de frequências e fechamento definitivo da semana.
-- Layout compartilhado com identificação do usuário, perfil, navegação entre páginas e encerramento da sessão.
-- Painel integrado à API, com indicadores de alunos ativos, matrículas ativas, fechamentos concluídos e alertas ativos, além da exibição dos cinco alertas ativos mais recentes.
-- Tela de alertas integrada à API, com filtros por aluno, período letivo, nível e situação, exibição de percentual/motivo e resolução manual.
-- Tela de acompanhamentos integrada à API, com seleção de alerta, registro de intervenção e consulta do histórico, incluindo usuário responsável e data/hora.
-- Tela de consulta de frequência integrada à API, com histórico de matrículas por aluno e consulta do acumulado de faltas não justificadas, aulas realizadas e percentual por matrícula.
-- Tela de relatórios individuais integrada à API, com consolidação do histórico escolar e opção de impressão/salvamento em PDF pelo navegador.
-
-### Ainda não implementado no backend
-
-- Endpoint específico de dashboard. Os indicadores do painel continuam sendo calculados no frontend a partir das APIs existentes.
-- Cobertura abrangente de testes automatizados. No código atual, há apenas um teste de contexto (`contextLoads`); as regras de negócio e os endpoints ainda precisam de testes automatizados específicos.
-
-As seções seguintes detalham as funcionalidades já disponíveis na API e as atividades que permanecem pendentes.
-
----
-
-## Funcionalidades e situação
-
-| Funcionalidade | Situação no backend | Descrição |
-|---|---|---|
-| Autenticação | Implementada | Supabase Auth e validação de JWT pelo Spring Security. |
-| Gestão de usuários | Implementada | Cadastro de secretarias, consulta, alteração de nome e alteração de status. |
-| Gestão de alunos | Implementada | Cadastro, listagem, consulta por ID, edição e ativação/desativação. |
-| Gestão de turmas | Implementada | Cadastro, listagem, consulta por ID, edição e ativação/desativação. |
-| Períodos letivos | Implementada | Cadastro, listagem, consulta por ID, edição e ativação/desativação. |
-| Matrículas | Implementada | Cadastro, listagem, consulta, histórico por aluno, encerramento e transferência. |
-| Responsáveis | Implementada | Cadastro, consulta, edição, status e associação de responsáveis aos alunos. |
-| Fechamento semanal | Implementada | Criação, listagem, consulta, manutenção dos dias letivos e fechamento definitivo de uma semana por turma e período letivo. |
-| Frequência semanal | Implementada | Registro, listagem, edição e remoção de faltas não justificadas e justificadas por matrícula, enquanto o fechamento estiver em rascunho. |
-| Frequência acumulada | Implementada | Consulta do total de faltas não justificadas, aulas realizadas e percentual da matrícula. |
-| Classificação de risco | Implementada | Classificação automática por aluno e período letivo. |
-| Alertas | Implementada | Geração/atualização automática ao fechar semanas, consulta com filtros por aluno, período, nível e situação, além de resolução manual. |
-| Acompanhamentos | Implementada | Cadastro e consulta do histórico de intervenções por alerta, com vínculo ao usuário autenticado. O registro não resolve automaticamente o alerta. |
-| Notificações | Implementada | Envio de e-mails aos responsáveis associados, com histórico de envio e registro de falhas. |
-| Encaminhamentos | Implementada | Registro e atualização da situação de encaminhamentos relacionados aos alertas. |
-| Relatórios individuais | Implementada | Consolidação do histórico escolar, frequência, responsáveis e histórico de alertas, notificações, acompanhamentos e encaminhamentos por aluno. |
-
-### Endpoints adicionados para responsáveis, notificações e encaminhamentos
-
-| Método | Endpoint | Finalidade |
-|---|---|---|
-| `POST` | `/responsaveis` | Cadastrar responsável. |
-| `GET` | `/responsaveis` | Listar responsáveis. |
-| `PUT` | `/responsaveis/{id}` | Atualizar dados do responsável. |
-| `PUT` | `/responsaveis/{id}/status?ativo={true\|false}` | Ativar ou desativar responsável. |
-| `GET` | `/responsaveis/alunos/{alunoId}` | Listar responsáveis associados ao aluno. |
-| `POST` | `/responsaveis/alunos/{alunoId}` | Associar responsável ao aluno; o corpo recebe `responsavelId` e `responsavelPrincipal`. |
-| `DELETE` | `/responsaveis/alunos/{alunoId}/{responsavelId}` | Remover associação. |
-| `POST` | `/alertas/{alertaId}/notificacoes` | Enviar e-mail aos responsáveis ativos associados ao aluno do alerta. O envio é idempotente por alerta/responsável: e-mails já enviados não são duplicados. |
-| `GET` | `/alertas/{alertaId}/notificacoes` | Consultar histórico de notificações. |
-| `POST` | `/notificacoes/{id}/reenviar` | Tentar novamente uma notificação que falhou. |
-| `POST` | `/alertas/{alertaId}/encaminhamentos` | Cadastrar encaminhamento. |
-| `GET` | `/alertas/{alertaId}/encaminhamentos` | Listar encaminhamentos do alerta. |
-| `PUT` | `/alertas/{alertaId}/encaminhamentos/{id}/status?status={PENDENTE\|EM_ANDAMENTO\|CONCLUIDO\|CANCELADO}` | Atualizar a situação do encaminhamento. |
-
-O envio de e-mails aos responsáveis é iniciado manualmente por `ADM` ou `SECRETARIA` na tela de alertas. O sistema não dispara mensagens automaticamente a cada fechamento semanal. Para cada combinação alerta/responsável, o backend mantém um único registro de notificação: envios já concluídos não são duplicados; notificações com falha podem ser reenviadas.
-
-### Situação das telas no frontend
-
-| Tela | Situação | Observação |
-|---|---|---|
-| Login (`index.html`) | Integrada | Autentica pelo Supabase Auth e consulta `/usuarios/me` para validar o acesso. |
-| Alterar senha (`alterar-senha.html`) | Integrada | Envia a nova senha para `PUT /usuarios/me/senha`. |
-| Usuários (`usuarios.html`) | Integrada | Lista usuários; ADM pode cadastrar secretarias, alterar nome e ativar/desativar contas. |
-| Minha conta (`minha-conta.html`) | Integrada | Consulta os dados da conta, permite atualizar o próprio nome e desativar a própria conta. |
-| Alunos (`alunos.html`) | Integrada | CRUD e alteração de status por meio de `/alunos`. |
-| Responsáveis (`responsaveis.html`) | Integrada | Cadastro, edição, ativação/desativação e associação/desassociação com alunos. |
-| Turmas (`turmas.html`) | Integrada | CRUD e alteração de status por meio de `/turmas`. |
-| Matrículas e períodos (`matriculas.html`) | Integrada | Cadastro, consulta, encerramento e transferência de matrículas; CRUD e status de períodos letivos. |
-| Painel (`painel.html`) | Integrada | Consulta alunos, matrículas, fechamentos e alertas; calcula indicadores no frontend e exibe os cinco alertas ativos mais recentes. |
-| Frequência (`frequencias.html`) | Integrada | Gerencia fechamentos semanais, dias/aulas e frequências por matrícula usando os endpoints da API. |
-| Consulta de frequência (`consulta-frequencia.html`) | Integrada | Consulta o histórico de matrículas de um aluno e solicita a frequência acumulada de cada matrícula. |
-| Alertas (`alertas.html`) | Integrada | Consulta alertas, oferece filtros, permite resolução manual, dispara e-mails aos responsáveis associados e direciona aos históricos de notificações e encaminhamentos. |
-| Acompanhamentos (`acompanhamento.html`) | Integrada | Permite selecionar um alerta, registrar intervenções e consultar o histórico vinculado ao alerta, sem resolvê-lo automaticamente. |
-| Notificações (`notificacoes.html`) | Integrada | Consulta o histórico de e-mails e permite tentar novamente os envios com falha. |
-| Encaminhamentos (`encaminhamentos.html`) | Integrada | Registra encaminhamentos e permite consultar e atualizar suas situações. |
-| Relatórios (`relatorios.html`) | Integrada | Consulta `/relatorios/alunos/{alunoId}`, consolida o histórico do aluno e permite imprimir ou salvar o relatório como PDF pelo navegador. |
-
----
-
-## Frontend — funcionamento atual
-
-O frontend é uma aplicação web estática construída com HTML, CSS, Bootstrap e JavaScript puro.
-
-As páginas compartilham o cabeçalho e a navegação, montados pelo JavaScript após a validação da sessão.
-
-### Autenticação e proteção das páginas
-
-1. O formulário de `index.html` autentica e-mail e senha pelo Supabase Auth, utilizando `signInWithPassword`.
-2. Após o login, o frontend consulta `GET /usuarios/me`, enviando o JWT no cabeçalho `Authorization: Bearer`.
-3. O acesso é aceito somente para os perfis `ADM` e `SECRETARIA`, com conta ativa.
-4. Se `alterarSenhaObrigatorio` estiver verdadeiro, o usuário é encaminhado para `alterar-senha.html`.
-5. As páginas internas permanecem ocultas até a validação do usuário terminar.
-6. A opção de sair encerra a sessão no Supabase e redireciona para `index.html`.
-
-A proteção no frontend melhora o fluxo de navegação, mas não substitui a autorização do backend. As regras de acesso efetivas também são aplicadas pela API.
-
-### Comunicação com a API
-
-A comunicação é centralizada em `js/auth.js`.
-
-As principais responsabilidades são:
-
-- `obterToken()`: recupera o access token da sessão do Supabase.
-- `requisicaoAPI(caminho, opcoes)`: executa `fetch` para a URL base configurada e acrescenta o cabeçalho `Authorization`.
-- Respostas HTTP `204` são tratadas sem corpo.
-- Em respostas de erro, o frontend tenta apresentar `detail`, `message` ou `mensagem` retornados pela API.
-
-O arquivo `js/config.js` concentra:
-
-- URL do Supabase.
-- Chave pública de acesso.
-- URL base da API.
-- Caminho de consulta do usuário atual.
-
-A configuração local utiliza a API em `http://localhost:9000`.
-
-### Regras e comportamentos presentes nas telas integradas
-
-**Alunos**
-
-- Formulário com nome e data de nascimento.
-- Listagem com pesquisa.
-- Edição dos dados.
-- Ativação e desativação.
-
-**Turmas**
-
-- Formulário com nome e ano letivo.
-- Listagem com pesquisa.
-- Edição dos dados.
-- Ativação e desativação.
-
-**Matrículas**
-
-- Seleção de aluno e turma ativos.
-- Data de início.
-- Consulta do histórico de matrículas.
-- Pesquisa.
-- Encerramento de matrículas.
-- Transferência entre turmas.
-
-Encerramento e transferência solicitam datas no formato `DD/MM/AAAA` e convertem para `AAAA-MM-DD` antes de enviar à API.
-
-**Períodos letivos**
-
-- Cadastro e edição de nome, ano, semestre, data inicial e data final.
-- A tela impede que a data final seja anterior à data inicial.
-- Listagem e alteração de status.
-
-**Consulta de frequência**
-
-- Carrega os alunos cadastrados.
-- Consulta o histórico de matrículas do aluno selecionado.
-- Exibe turma, datas de vínculo e status de cada matrícula.
-- Permite consultar, por matrícula, faltas não justificadas, aulas realizadas e percentual acumulado pelo endpoint `/matriculas/{id}/frequencia-acumulada`.
-
-**Frequência**
-
-- Consulta fechamentos com filtros por turma e período letivo.
-- Criação de fechamento semanal, com início em uma segunda-feira.
-- Consulta dos dias e das frequências registrados.
-- Inclusão, edição e remoção de dias e quantidades de aulas enquanto o fechamento está em rascunho.
-- Lançamento, edição e remoção de faltas não justificadas e justificadas por matrícula.
-- Fechamento definitivo da semana após as validações do backend.
-
-**Painel**
-
-- Consulta alunos, matrículas, fechamentos semanais e alertas em paralelo.
-- Calcula no frontend a quantidade de alunos ativos, matrículas ativas, fechamentos fechados e alertas ativos.
-- Exibe a quantidade de alertas críticos entre os ativos e até cinco alertas ativos recentes.
-
-**Alertas**
-
-- Carrega alunos e períodos letivos para preencher os filtros.
-- Consulta alertas com filtros opcionais por aluno, período letivo, nível e situação.
-- Exibe percentual de faltas, nível, situação, motivo e data de atualização.
-- Permite resolver manualmente alertas ativos, respeitando as permissões da API.
-
-**Usuários**
-
-- Listagem de nome, e-mail, perfil, status e situação da troca de senha.
-
-**Relatórios**
-
-- Carrega a lista de alunos pela API.
-- Permite selecionar um aluno e solicitar `GET /relatorios/alunos/{alunoId}`.
-- Exibe indicadores consolidados, histórico de matrículas, mudanças de turma, frequência por fechamento, responsáveis, alertas, notificações, acompanhamentos e encaminhamentos.
-- Permite imprimir o relatório; o usuário pode selecionar a opção de salvar como PDF no diálogo de impressão do navegador.
-
-**Minha conta**
-
-- Consulta e exibe e-mail, perfil e status da conta autenticada.
-- Permite atualizar o próprio nome pelo endpoint `PUT /usuarios/me`.
-- Permite solicitar a desativação da própria conta pelo endpoint `DELETE /usuarios/me`.
-- Cadastro de secretarias.
-- Alteração de nome.
-- Ativação e desativação de contas.
-- Ações administrativas exibidas somente quando o usuário logado possui perfil `ADM`.
 
 ---
 
@@ -870,64 +653,18 @@ Ao fechar uma semana, o backend cria ou atualiza o alerta do aluno no período c
 
 A consulta `/matriculas/{id}/frequencia-acumulada` possui outro recorte: calcula os totais de uma matrícula específica dentro do intervalo daquele vínculo.
 
-### Endpoint ainda não implementado
-
-Não existe um endpoint próprio de dashboard. Os indicadores do painel continuam sendo calculados no frontend a partir das APIs de alunos, matrículas, fechamentos e alertas.
-
 ---
 
 ## Tecnologias
 
-### Backend
-
-- Java 21
-- Spring Boot 4.1.2
-- Spring WebMVC
-- Spring Data JPA
-- Hibernate
-- Spring Security
-- Spring OAuth2 Resource Server
-- Jakarta Validation
-- API REST
-- JWT
-- Spring Boot Starter Mail
-
-### Banco de dados e autenticação
-
-- PostgreSQL
-- Supabase
-- Supabase Auth
-- JDBC
-
-### Frontend
-
-- HTML5
-- CSS3
-- Bootstrap 5.3.3
-- Bootstrap Icons 1.11.3
-- Supabase JavaScript Client v2 (CDN)
-- JavaScript (Vanilla JS)
-- Fetch API
-
-### Envio de e-mails
-
-- Gmail SMTP
-- Jakarta Mail
-- `JavaMailSender`
-
-### Containerização e infraestrutura
-
-- Docker
-- Docker Compose
-- Nginx
-
-### Ferramentas de desenvolvimento
-
-- Git e GitHub
-- Maven / Maven Wrapper
-- Editores de código
-
----
+| Área | Tecnologias |
+|---|---|
+| Aplicação e API | Java 21, Spring Boot 4.1.2, Spring WebMVC, Spring Data JPA, Hibernate, Spring Security, OAuth2 Resource Server, Jakarta Validation e API REST |
+| Interface web | HTML5, CSS3, Bootstrap 5.3.3, Bootstrap Icons 1.11.3 e JavaScript puro |
+| Dados e autenticação | PostgreSQL, Supabase, Supabase Auth, JDBC e JWT |
+| Comunicação e e-mail | Fetch API, Supabase JavaScript Client v2, Gmail SMTP, Jakarta Mail e `JavaMailSender` |
+| Infraestrutura | Docker, Docker Compose e Nginx |
+| Desenvolvimento | Git, GitHub, Maven e Maven Wrapper |
 
 ## Arquitetura
 
@@ -1007,174 +744,6 @@ As entidades JPA presentes no backend documentado mapeiam as seguintes tabelas:
 | `app.tb_encaminhamento` | `Encaminhamento` | Registro de serviço de destino, finalidade, observação, status e data do encaminhamento. |
 
 **Observação sobre schemas:** a entidade `Usuario` não declara o schema diretamente em `@Table`, mas a configuração JPA define `spring.jpa.properties.hibernate.default_schema=app`; por isso, o mapeamento e o script de inicialização utilizam `app.tb_usuario`.
-
-### Relacionamentos implementados
-
-O diagrama abaixo representa os relacionamentos JPA implementados no backend atual.
-
-```mermaid
-erDiagram
-    ALUNO ||--o{ MATRICULA : possui
-    TURMA ||--o{ MATRICULA : recebe
-
-    TURMA ||--o{ FECHAMENTO_SEMANAL : possui
-    PERIODO_LETIVO ||--o{ FECHAMENTO_SEMANAL : organiza
-    USUARIO ||--o{ FECHAMENTO_SEMANAL : registra
-
-    FECHAMENTO_SEMANAL ||--o{ FECHAMENTO_DIA : detalha
-    FECHAMENTO_SEMANAL ||--o{ FREQUENCIA_SEMANAL : contem
-    MATRICULA ||--o{ FREQUENCIA_SEMANAL : recebe
-
-    ALUNO ||--o{ ALERTA : possui
-    PERIODO_LETIVO ||--o{ ALERTA : classifica
-
-    ALERTA ||--o{ ACOMPANHAMENTO : possui
-    USUARIO ||--o{ ACOMPANHAMENTO : registra
-
-    ALUNO ||--o{ ALUNO_RESPONSAVEL : possui
-    RESPONSAVEL ||--o{ ALUNO_RESPONSAVEL : associado
-    ALERTA ||--o{ NOTIFICACAO : gera
-    RESPONSAVEL ||--o{ NOTIFICACAO : recebe
-    ALERTA ||--o{ ENCAMINHAMENTO : possui
-
-    ALUNO {
-        bigint id PK
-        string nome
-        date data_nascimento
-        boolean ativo
-        datetime criado_em
-    }
-
-    TURMA {
-        bigint id PK
-        string nome
-        int ano_letivo
-        boolean ativo
-    }
-
-    MATRICULA {
-        bigint id PK
-        bigint aluno_id FK
-        bigint turma_id FK
-        date data_inicio
-        date data_fim
-        string status
-    }
-
-    FECHAMENTO_SEMANAL {
-        bigint id PK
-        bigint turma_id FK
-        bigint periodo_letivo_id FK
-        bigint usuario_id FK
-        date data_inicio_semana
-        date data_fim_semana
-        string status
-    }
-
-    FECHAMENTO_DIA {
-        bigint id PK
-        bigint fechamento_semanal_id FK
-        date data
-        int quantidade_aulas
-    }
-
-    FREQUENCIA_SEMANAL {
-        bigint id PK
-        bigint fechamento_semanal_id FK
-        bigint matricula_id FK
-        int faltas
-        int faltas_justificadas
-    }
-
-    USUARIO {
-        bigint id PK
-        uuid auth_user_id UK
-        string nome
-        string email UK
-        string perfil
-        boolean ativo
-        boolean alterar_senha_obrigatorio
-    }
-
-    PERIODO_LETIVO {
-        bigint id PK
-        string nome
-        int ano_letivo
-        int numero_semestre
-        date data_inicio
-        date data_fim
-        boolean ativo
-    }
-
-    ALERTA {
-        bigint id PK
-        bigint aluno_id FK
-        bigint periodo_letivo_id FK
-        decimal percentual_faltas
-        string nivel
-        string situacao
-        boolean resolvido_manualmente
-        string motivo
-        datetime atualizado_em
-    }
-
-    ACOMPANHAMENTO {
-        bigint id PK
-        bigint alerta_id FK
-        bigint usuario_id FK
-        datetime data_hora
-        string tipo_intervencao
-        string descricao
-        string resultado
-    }
-    RESPONSAVEL {
-        bigint id PK
-        string nome
-        string email
-        string telefone
-        string parentesco
-        boolean ativo
-    }
-
-    ALUNO_RESPONSAVEL {
-        bigint id PK
-        bigint aluno_id FK
-        bigint responsavel_id FK
-        boolean responsavel_principal
-        datetime criado_em
-    }
-
-    NOTIFICACAO {
-        bigint id PK
-        bigint alerta_id FK
-        bigint responsavel_id FK
-        string email_destino
-        string assunto
-        string mensagem
-        string status
-        string erro_envio
-        datetime criado_em
-        datetime enviado_em
-    }
-
-    ENCAMINHAMENTO {
-        bigint id PK
-        bigint alerta_id FK
-        string servico_destino
-        string finalidade
-        string observacao
-        string status
-        date data_encaminhamento
-        datetime criado_em
-    }
-```
-
-`USUARIO` e `PERIODO_LETIVO` possuem entidades e operações próprias. `USUARIO` relaciona-se a fechamentos e acompanhamentos; `PERIODO_LETIVO` relaciona-se a fechamentos e alertas.
-
-
-**Campos e restrições relevantes da entidade `Alerta`:** a combinação `aluno_id` + `periodo_letivo_id` possui restrição de unicidade (`uk_alerta_aluno_periodo`), garantindo no máximo um registro de alerta por aluno e período letivo. A entidade também mantém `situacao` (`ATIVO` ou `RESOLVIDO`) e `resolvido_manualmente`, que diferencia uma resolução feita por usuário de uma resolução automática decorrente da queda do percentual para menos de 20%.
-
-**Enums persistidos no backend:** `Perfil` (`ADM`, `SECRETARIA`), `StatusMatricula` (`ATIVA`, `ENCERRADA`), `StatusFechamento` (`RASCUNHO`, `FECHADO`), `NivelAlerta` (`PREVENTIVO`, `CRITICO`) e `SituacaoAlerta` (`ATIVO`, `RESOLVIDO`). Os enums associados às entidades são persistidos como texto (`EnumType.STRING`).
 
 ### Modelagem completa do projeto
 
@@ -1472,213 +1041,13 @@ Na execução local com Docker, a URL base da API deve apontar para:
 
 A chave utilizada no frontend deve ser a chave pública do Supabase. A chave administrativa ou `service_role` não deve ser colocada no frontend.
 
-### Criação inicial do banco de dados
+### Preparação do banco de dados e do usuário inicial
 
-O backend utiliza `spring.jpa.hibernate.ddl-auto=validate`. Portanto, o Hibernate **não cria nem atualiza as tabelas**: o schema e as tabelas precisam existir antes de iniciar a aplicação.
+O backend utiliza `spring.jpa.hibernate.ddl-auto=validate`. Portanto, o schema e as tabelas correspondentes às entidades da aplicação precisam estar preparados no PostgreSQL hospedado pelo Supabase antes da inicialização.
 
-No SQL Editor do Supabase, execute o script abaixo para criar as tabelas correspondentes às entidades atualmente implementadas no backend. O script inclui usuários, alunos, turmas, períodos letivos, matrículas, fechamentos, frequências, alertas, acompanhamentos, responsáveis, associações, notificações e encaminhamentos. O repositório não possui migrações SQL versionadas separadas; este script é a referência de inicialização documentada para um banco novo.
+O primeiro usuário administrador deve possuir uma identidade no Supabase Auth e um registro local correspondente em `app.tb_usuario`. O identificador externo associado ao registro local deve corresponder ao UUID da identidade no Supabase Auth.
 
-```sql
-CREATE SCHEMA IF NOT EXISTS app;
-
--- Usuários locais vinculados às identidades do Supabase Auth.
-CREATE TABLE IF NOT EXISTS app.tb_usuario (
-    id BIGINT GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY,
-    auth_user_id UUID NOT NULL UNIQUE,
-    nome VARCHAR(150) NOT NULL,
-    email VARCHAR(254) NOT NULL UNIQUE,
-    perfil VARCHAR(255) NOT NULL,
-    ativo BOOLEAN NOT NULL,
-    alterar_senha_obrigatorio BOOLEAN NOT NULL
-);
-
-CREATE TABLE IF NOT EXISTS app.tb_aluno (
-    id BIGINT GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY,
-    nome VARCHAR(150) NOT NULL,
-    data_nascimento DATE NOT NULL,
-    ativo BOOLEAN NOT NULL,
-    criado_em TIMESTAMP WITHOUT TIME ZONE NOT NULL
-);
-
-CREATE TABLE IF NOT EXISTS app.tb_turma (
-    id BIGINT GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY,
-    nome VARCHAR(255) NOT NULL,
-    ano_letivo INTEGER NOT NULL,
-    ativo BOOLEAN NOT NULL
-);
-
-CREATE TABLE IF NOT EXISTS app.tb_periodo_letivo (
-    id BIGINT GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY,
-    nome VARCHAR(100) NOT NULL,
-    ano_letivo INTEGER NOT NULL,
-    numero_semestre INTEGER NOT NULL,
-    data_inicio DATE NOT NULL,
-    data_fim DATE NOT NULL,
-    ativo BOOLEAN NOT NULL
-);
-
-CREATE TABLE IF NOT EXISTS app.tb_matricula (
-    id BIGINT GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY,
-    aluno_id BIGINT NOT NULL REFERENCES app.tb_aluno(id),
-    turma_id BIGINT NOT NULL REFERENCES app.tb_turma(id),
-    data_inicio DATE NOT NULL,
-    data_fim DATE,
-    status VARCHAR(20) NOT NULL
-);
-
-CREATE TABLE IF NOT EXISTS app.tb_fechamento_semanal (
-    id BIGINT GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY,
-    turma_id BIGINT NOT NULL REFERENCES app.tb_turma(id),
-    periodo_letivo_id BIGINT NOT NULL REFERENCES app.tb_periodo_letivo(id),
-    usuario_id BIGINT NOT NULL REFERENCES app.tb_usuario(id),
-    data_inicio_semana DATE NOT NULL,
-    data_fim_semana DATE NOT NULL,
-    status VARCHAR(20) NOT NULL,
-    CONSTRAINT uk_fechamento_turma_periodo_semana
-        UNIQUE (turma_id, periodo_letivo_id, data_inicio_semana)
-);
-
-CREATE TABLE IF NOT EXISTS app.tb_fechamento_dia (
-    id BIGINT GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY,
-    fechamento_semanal_id BIGINT NOT NULL
-        REFERENCES app.tb_fechamento_semanal(id),
-    data DATE NOT NULL,
-    quantidade_aulas INTEGER NOT NULL,
-    CONSTRAINT uk_fechamento_dia_data
-        UNIQUE (fechamento_semanal_id, data)
-);
-
-CREATE TABLE IF NOT EXISTS app.tb_frequencia_semanal (
-    id BIGINT GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY,
-    fechamento_semanal_id BIGINT NOT NULL
-        REFERENCES app.tb_fechamento_semanal(id),
-    matricula_id BIGINT NOT NULL REFERENCES app.tb_matricula(id),
-    faltas INTEGER NOT NULL,
-    faltas_justificadas INTEGER NOT NULL,
-    CONSTRAINT uk_frequencia_fechamento_matricula
-        UNIQUE (fechamento_semanal_id, matricula_id)
-);
-
-CREATE TABLE IF NOT EXISTS app.tb_alerta (
-    id BIGINT GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY,
-    aluno_id BIGINT NOT NULL REFERENCES app.tb_aluno(id),
-    periodo_letivo_id BIGINT NOT NULL REFERENCES app.tb_periodo_letivo(id),
-    percentual_faltas NUMERIC(5, 2) NOT NULL,
-    nivel VARCHAR(20) NOT NULL,
-    situacao VARCHAR(20) NOT NULL,
-    resolvido_manualmente BOOLEAN NOT NULL,
-    motivo VARCHAR(500) NOT NULL,
-    atualizado_em TIMESTAMP WITHOUT TIME ZONE NOT NULL,
-    CONSTRAINT uk_alerta_aluno_periodo
-        UNIQUE (aluno_id, periodo_letivo_id)
-);
-
-CREATE TABLE IF NOT EXISTS app.tb_acompanhamento (
-    id BIGINT GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY,
-    alerta_id BIGINT NOT NULL REFERENCES app.tb_alerta(id),
-    usuario_id BIGINT NOT NULL REFERENCES app.tb_usuario(id),
-    data_hora TIMESTAMP WITHOUT TIME ZONE NOT NULL,
-    tipo_intervencao VARCHAR(50) NOT NULL,
-    descricao VARCHAR(1000) NOT NULL,
-    resultado VARCHAR(1000) NOT NULL
-);
-
-CREATE INDEX IF NOT EXISTS idx_acompanhamento_alerta
-    ON app.tb_acompanhamento(alerta_id);
-CREATE INDEX IF NOT EXISTS idx_acompanhamento_usuario
-    ON app.tb_acompanhamento(usuario_id);
-
--- Responsáveis associados aos alunos.
-CREATE TABLE IF NOT EXISTS app.tb_responsavel (
-    id BIGINT GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY,
-    nome VARCHAR(150) NOT NULL,
-    email VARCHAR(254) NOT NULL,
-    telefone VARCHAR(20),
-    parentesco VARCHAR(50),
-    ativo BOOLEAN NOT NULL
-);
-
-CREATE TABLE IF NOT EXISTS app.tb_aluno_responsavel (
-    id BIGINT GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY,
-    aluno_id BIGINT NOT NULL REFERENCES app.tb_aluno(id),
-    responsavel_id BIGINT NOT NULL REFERENCES app.tb_responsavel(id),
-    responsavel_principal BOOLEAN NOT NULL,
-    criado_em TIMESTAMP WITHOUT TIME ZONE NOT NULL,
-    CONSTRAINT uk_aluno_responsavel UNIQUE (aluno_id, responsavel_id)
-);
-
--- Histórico de e-mails enviados aos responsáveis por alerta.
-CREATE TABLE IF NOT EXISTS app.tb_notificacao (
-    id BIGINT GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY,
-    alerta_id BIGINT NOT NULL REFERENCES app.tb_alerta(id),
-    responsavel_id BIGINT NOT NULL REFERENCES app.tb_responsavel(id),
-    email_destino VARCHAR(254) NOT NULL,
-    assunto VARCHAR(254) NOT NULL,
-    mensagem TEXT NOT NULL,
-    status VARCHAR(20) NOT NULL,
-    erro_envio VARCHAR(1000),
-    criado_em TIMESTAMP WITHOUT TIME ZONE NOT NULL,
-    enviado_em TIMESTAMP WITHOUT TIME ZONE,
-    CONSTRAINT uk_notificacao_alerta_responsavel
-        UNIQUE (alerta_id, responsavel_id)
-);
-
--- Encaminhamentos institucionais vinculados aos alertas.
-CREATE TABLE IF NOT EXISTS app.tb_encaminhamento (
-    id BIGINT GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY,
-    alerta_id BIGINT NOT NULL REFERENCES app.tb_alerta(id),
-    servico_destino VARCHAR(150) NOT NULL,
-    finalidade VARCHAR(150) NOT NULL,
-    observacao VARCHAR(1000) NOT NULL,
-    status VARCHAR(30) NOT NULL,
-    data_encaminhamento DATE NOT NULL,
-    criado_em TIMESTAMP WITHOUT TIME ZONE NOT NULL
-);
-```
-
-> Execute o script em um projeto Supabase novo ou em um schema `app` ainda não inicializado. `CREATE TABLE IF NOT EXISTS` não atualiza tabelas antigas: se já existir uma estrutura anterior, compare-a com o modelo e aplique as migrações necessárias antes de iniciar o backend.
-
-### Criação do usuário ADM inicial
-
-O primeiro administrador precisa existir em dois lugares: como identidade no **Supabase Auth** e como registro local em `app.tb_usuario`. O `auth_user_id` deve corresponder ao UUID da identidade criada no Supabase.
-
-1. No painel do Supabase, acesse **Authentication → Users** e crie o usuário administrador com o e-mail desejado e uma senha inicial forte.
-2. No SQL Editor, execute o comando abaixo, substituindo o e-mail e o nome pelos dados utilizados na criação da identidade:
-
-```sql
-INSERT INTO app.tb_usuario (
-    auth_user_id,
-    nome,
-    email,
-    perfil,
-    ativo,
-    alterar_senha_obrigatorio
-)
-SELECT
-    id,
-    'Administrador EduAlerta',
-    email,
-    'ADM',
-    TRUE,
-    FALSE
-FROM auth.users
-WHERE email = 'admin@edualerta.com'
-ON CONFLICT (auth_user_id) DO NOTHING;
-```
-
-3. Confirme se o registro foi criado:
-
-```sql
-SELECT id, auth_user_id, nome, email, perfil, ativo
-FROM app.tb_usuario
-WHERE perfil = 'ADM';
-```
-
-O exemplo utiliza `admin@edualerta.com` apenas como endereço ilustrativo. Ele deve ser igual ao e-mail da identidade cadastrada no Supabase Auth. A senha não é armazenada em `app.tb_usuario`: a autenticação e o gerenciamento de credenciais são responsabilidade do Supabase Auth.
-
-Após o provisionamento, o ADM poderá cadastrar as contas de `SECRETARIA` pela aplicação. Não crie o administrador diretamente apenas em `app.tb_usuario`, pois isso não cria a identidade necessária para autenticação.
-
-**Importante:** o Docker não cria o schema, as tabelas nem o usuário administrativo. Essa preparação deve ser concluída antes de iniciar os containers.
+A criação e a preparação inicial do banco e do usuário administrador devem seguir o procedimento de provisionamento adotado para a instalação. Credenciais e dados de acesso não devem ser incluídos no repositório.
 
 ---
 
@@ -1825,27 +1194,15 @@ As imagens construídas não são removidas, e os dados armazenados no Supabase 
 
 ---
 
-## Próximas etapas do projeto
+## Funcionalidades fora do escopo atual
 
-Com base no estado atual do desenvolvimento e no escopo funcional, as próximas etapas incluem:
-
-1. Ampliar a cobertura automatizada das regras de negócio e dos endpoints, incluindo autenticação, permissões, frequência, alertas, responsáveis, notificações, encaminhamentos, acompanhamentos e relatórios.
-2. Implementar e documentar uma estratégia de migrações versionadas para o banco de dados, evitando depender de scripts SQL copiados manualmente.
-3. Revisar a configuração de ambiente do frontend para separar a URL local da API da URL utilizada em publicação.
-4. Avaliar a criação de endpoints específicos para indicadores do painel, caso seja necessário centralizar esses cálculos no backend.
-
-### Funcionalidades fora do escopo inicial
+A implementação documentada não contempla:
 
 - Login e acesso de professores.
 - Login de alunos.
 - Login de responsáveis.
-- Integração com WhatsApp.
-- Envio automático de mensagens por WhatsApp.
+- Integração com WhatsApp ou envio de mensagens por esse canal.
 - Aplicativo mobile nativo.
-
-A gestão de encaminhamentos está implementada no backend e integrada à tela correspondente do frontend.
-
----
 
 ## Sobre o projeto
 
@@ -1853,4 +1210,4 @@ O EduAlerta é um projeto acadêmico desenvolvido no contexto do curso de Análi
 
 O projeto busca demonstrar como sistemas de informação podem apoiar a gestão escolar, facilitar o acompanhamento da frequência e contribuir para a identificação antecipada de possíveis situações de evasão.
 
-**Desenvolvimento:** Em andamento.
+**Contexto:** Projeto acadêmico de desenvolvimento de uma aplicação web para apoio à gestão escolar e ao acompanhamento da frequência.
