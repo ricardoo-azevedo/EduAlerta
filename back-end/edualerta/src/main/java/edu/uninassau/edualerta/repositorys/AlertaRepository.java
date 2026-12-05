@@ -19,6 +19,17 @@ public interface AlertaRepository extends JpaRepository<Alerta, Long> {
   @Query("""
       SELECT a
       FROM Alerta a
+      WHERE a.aluno.id = :alunoId
+        AND a.periodoLetivo.id IN :periodos
+      ORDER BY a.periodoLetivo.id DESC, a.nivel DESC, a.aluno.nome ASC
+      """)
+  List<Alerta> listarPorAlunoEPeriodos(
+      @Param("alunoId") Long alunoId,
+      @Param("periodos") List<Long> periodos);
+
+  @Query("""
+      SELECT a
+      FROM Alerta a
       WHERE (:alunoId IS NULL OR a.aluno.id = :alunoId)
         AND (:periodoLetivoId IS NULL OR
              a.periodoLetivo.id = :periodoLetivoId)

@@ -15,6 +15,10 @@ public interface MatriculaRepository extends JpaRepository<Matricula, Long> {
 
   List<Matricula> findByAlunoIdOrderByDataInicioDescIdDesc(Long alunoId);
 
+  List<Matricula>
+  findByAlunoIdAndTurmaIdOrderByDataInicioDescIdDesc(Long alunoId,
+                                                     Long turmaId);
+
   @Query("""
       SELECT CASE WHEN COUNT(m) > 0 THEN true ELSE false END
       FROM Matricula m

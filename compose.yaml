@@ -4,6 +4,8 @@ services:
       context: .
       dockerfile: back-end/edualerta/config/docker/Dockerfile.backend
     container_name: edualerta-backend
+    environment:
+      TZ: America/Recife
     ports:
       - "9000:9000"
     volumes:

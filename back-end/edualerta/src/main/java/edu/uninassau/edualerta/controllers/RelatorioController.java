@@ -1,4 +1,3 @@
-
 package edu.uninassau.edualerta.controllers;
 
 import edu.uninassau.edualerta.dtos.RelatorioAlunoResponseDto;
@@ -10,6 +9,7 @@ import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
@@ -22,9 +22,10 @@ public class RelatorioController {
   @GetMapping("/alunos/{alunoId}")
   public ResponseEntity<RelatorioAlunoResponseDto>
   gerarRelatorioAluno(@PathVariable Long alunoId,
+                      @RequestParam(required = false) Long turmaId,
                       @AuthenticationPrincipal Jwt jwt) {
 
     return ResponseEntity.ok(
-        relatorioService.gerarRelatorioAluno(alunoId, jwt));
+        relatorioService.gerarRelatorioAluno(alunoId, turmaId, jwt));
   }
 }

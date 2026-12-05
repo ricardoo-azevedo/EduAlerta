@@ -4,11 +4,16 @@
   const $ = id => document.getElementById(id);
 
   const seletor = $("alunoRelatorio");
+  const pesquisaTurma = $("pesquisaTurmaRelatorio");
+  const seletorTurma = $("turmaRelatorio");
   const botaoGerar = $("gerarRelatorio");
   const botaoPdf = $("baixarPdf");
   const mensagem = $("mensagemRelatorio");
 
   let relatorioAtual = null;
+  let alunosDisponiveis = [];
+  let turmasDisponiveis = [];
+  let matriculasDisponiveis = [];
 
   function escapar(valor) {
     return String(valor ?? "—").replace(/[&<>"']/g, caractere => ({
@@ -23,21 +28,37 @@
   function data(valor, incluirHora = false) {
     if (!valor) return "—";
 
-    const d = new Date(valor);
+    const texto = String(valor);
+    const possuiFuso = /(?:Z|[+-]\d{2}:?\d{2})$/i.test(texto);
+    let instante;
+    let opcoes;
 
-    if (Number.isNaN(d.getTime())) {
-      return String(valor);
+    if (incluirHora && !possuiFuso) {
+      instante = new Date(`${texto.replace(" ", "T")}Z`);
+      opcoes = {
+        dateStyle: "short",
+        timeStyle: "short",
+        timeZone: "UTC"
+      };
+    } else {
+      instante = new Date(texto);
+      opcoes = incluirHora
+        ? {
+          dateStyle: "short",
+          timeStyle: "short",
+          timeZone: "America/Recife"
+        }
+        : {
+          dateStyle: "short",
+          timeZone: "UTC"
+        };
     }
 
-    return new Intl.DateTimeFormat("pt-BR", incluirHora
-      ? {
-        dateStyle: "short",
-        timeStyle: "short"
-      }
-      : {
-        dateStyle: "short",
-        timeZone: "UTC"
-      }).format(d);
+    if (Number.isNaN(instante.getTime())) {
+      return texto;
+    }
+
+    return new Intl.DateTimeFormat("pt-BR", opcoes).format(instante);
   }
 
   function percentual(valor) {
@@ -94,32 +115,97 @@
     mensagem.appendChild(alerta);
   }
 
-  async function carregarAlunos() {
-    try {
-      const alunos = await requisicaoAPI("/alunos");
+  function renderizarTurmas() {
+    const termo = pesquisaTurma.value.trim().toLocaleLowerCase("pt-BR");
+    const turmaSelecionada = seletorTurma.value;
 
-      seletor.replaceChildren(
-        new Option("Selecione um aluno", "")
+    const filtradas = turmasDisponiveis.filter(turma => {
+      const nome = `${turma.nome} ${turma.anoLetivo}`
+        .toLocaleLowerCase("pt-BR");
+
+      return !termo || nome.includes(termo) ||
+        String(turma.id) === turmaSelecionada;
+    });
+
+    seletorTurma.replaceChildren(
+      new Option("Todas as turmas", "")
+    );
+
+    filtradas.forEach(turma => {
+      seletorTurma.add(new Option(
+        `${turma.nome} · ${turma.anoLetivo}`,
+        turma.id
+      ));
+    });
+
+    if (filtradas.some(turma => String(turma.id) === turmaSelecionada)) {
+      seletorTurma.value = turmaSelecionada;
+    }
+  }
+
+  function carregarAlunosDaTurma() {
+    const turmaId = seletorTurma.value;
+    let alunos = alunosDisponiveis;
+
+    if (turmaId) {
+      const idsAlunos = new Set(
+        matriculasDisponiveis
+          .filter(matricula => String(matricula.turmaId) === turmaId)
+          .map(matricula => String(matricula.alunoId))
       );
 
-      alunos.sort((a, b) =>
-        String(a.nome).localeCompare(b.nome, "pt-BR")
+      alunos = alunosDisponiveis.filter(aluno =>
+        idsAlunos.has(String(aluno.id))
       );
+    }
 
-      alunos.forEach(aluno => {
+    seletor.replaceChildren(
+      new Option(
+        alunos.length ? "Selecione um aluno" : "Nenhum aluno encontrado nesta turma",
+        ""
+      )
+    );
+
+    alunos
+      .slice()
+      .sort((a, b) => String(a.nome).localeCompare(b.nome, "pt-BR"))
+      .forEach(aluno => {
         seletor.add(new Option(
           `${aluno.nome}${aluno.ativo ? "" : " (inativo)"}`,
           aluno.id
         ));
       });
 
-      botaoGerar.disabled = false;
+    seletor.disabled = alunos.length === 0;
+    botaoGerar.disabled = alunos.length === 0;
+  }
+
+  async function carregarDadosRelatorio() {
+    try {
+      const [turmas, alunos, matriculas] = await Promise.all([
+        requisicaoAPI("/turmas"),
+        requisicaoAPI("/alunos"),
+        requisicaoAPI("/matriculas")
+      ]);
+
+      turmasDisponiveis = turmas;
+      alunosDisponiveis = alunos;
+      matriculasDisponiveis = matriculas;
+
+      turmasDisponiveis.sort((a, b) =>
+        String(a.nome).localeCompare(String(b.nome), "pt-BR") ||
+        Number(a.anoLetivo) - Number(b.anoLetivo)
+      );
+
+      renderizarTurmas();
+      carregarAlunosDaTurma();
 
     } catch (erro) {
       seletor.replaceChildren(
         new Option("Não foi possível carregar os alunos", "")
       );
-
+      seletor.disabled = true;
+      botaoGerar.disabled = true;
       mostrarErro(erro);
     }
   }
@@ -457,8 +543,16 @@
 
     try {
 
+      const parametros = new URLSearchParams();
+
+      if (seletorTurma.value) {
+        parametros.set("turmaId", seletorTurma.value);
+      }
+
+      const consulta = parametros.size ? `?${parametros}` : "";
+
       relatorioAtual = await requisicaoAPI(
-        `/relatorios/alunos/${encodeURIComponent(seletor.value)}`
+        `/relatorios/alunos/${encodeURIComponent(seletor.value)}${consulta}`
       );
 
       renderizar(relatorioAtual);
@@ -504,11 +598,20 @@
 
   // Eventos
 
+  pesquisaTurma.addEventListener("input", renderizarTurmas);
+
+  seletorTurma.addEventListener("change", () => {
+    relatorioAtual = null;
+    $("visualizacaoRelatorio").hidden = true;
+    $("acoesRelatorio").hidden = true;
+    mensagem.replaceChildren();
+    carregarAlunosDaTurma();
+  });
+
   botaoGerar.addEventListener("click", gerar);
 
   botaoPdf.addEventListener("click", baixarPdf);
 
-  await carregarAlunos();
+  await carregarDadosRelatorio();
 
 })();
-
