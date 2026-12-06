@@ -1043,11 +1043,48 @@ A chave utilizada no frontend deve ser a chave pública do Supabase. A chave adm
 
 ### Preparação do banco de dados e do usuário inicial
 
-O backend utiliza `spring.jpa.hibernate.ddl-auto=validate`. Portanto, o schema e as tabelas correspondentes às entidades da aplicação precisam estar preparados no PostgreSQL hospedado pelo Supabase antes da inicialização.
 
 O primeiro usuário administrador deve possuir uma identidade no Supabase Auth e um registro local correspondente em `app.tb_usuario`. O identificador externo associado ao registro local deve corresponder ao UUID da identidade no Supabase Auth.
 
 A criação e a preparação inicial do banco e do usuário administrador devem seguir o procedimento de provisionamento adotado para a instalação. Credenciais e dados de acesso não devem ser incluídos no repositório.
+
+No painel do Supabase, acesse **Authentication → Users** e crie o usuário administrador com o e-mail desejado e uma senha inicial forte.
+
+No SQL Editor, execute o comando abaixo, substituindo o e-mail e o nome pelos dados utilizados na criação da identidade:
+
+```sql
+INSERT INTO app.tb_usuario (
+    auth_user_id,
+    nome,
+    email,
+    perfil,
+    ativo,
+    alterar_senha_obrigatorio
+)
+SELECT
+    id,
+    'Administrador EduAlerta',
+    email,
+    'ADM',
+    TRUE,
+    FALSE
+FROM auth.users
+WHERE email = 'admin@edualerta.com'
+ON CONFLICT (auth_user_id) DO NOTHING;
+```
+Confirme se o registro foi criado:
+
+```sql
+SELECT id, auth_user_id, nome, email, perfil, ativo
+FROM app.tb_usuario
+WHERE perfil = 'ADM';
+```
+
+O exemplo utiliza `admin@edualerta.com` apenas como endereço ilustrativo. Ele deve ser igual ao e-mail da identidade cadastrada no Supabase Auth. A senha não é armazenada em `app.tb_usuario`: a autenticação e o gerenciamento de credenciais são responsabilidade do Supabase Auth.
+
+Após o provisionamento, o ADM poderá cadastrar as contas de `SECRETARIA` pela aplicação. Não crie o administrador diretamente apenas em `app.tb_usuario`, pois isso não cria a identidade necessária para autenticação.
+
+**Importante:** o Docker não cria o schema, as tabelas nem o usuário administrativo. Essa preparação deve ser concluída antes de iniciar os containers.
 
 ---
 
