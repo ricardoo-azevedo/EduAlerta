@@ -207,25 +207,33 @@
 
           <div class="row g-3 align-items-end">
 
-            <div class="col-md-8">
-
-              <label for="alunoRelatorio" class="form-label">
-
-                Aluno
-
+            <div class="col-md-3">
+              <label for="pesquisaTurmaRelatorio" class="form-label">
+                Pesquisar turma
               </label>
-
-              <select id="alunoRelatorio" class="form-select">
-
-                <option value="">
-                  Carregando alunos...
-                </option>
-
-              </select>
-
+              <input id="pesquisaTurmaRelatorio" class="form-control" type="search" placeholder="Digite o nome da turma"
+                autocomplete="off">
             </div>
 
-            <div class="col-md-4 d-grid">
+            <div class="col-md-3">
+              <label for="turmaRelatorio" class="form-label">
+                Turma
+              </label>
+              <select id="turmaRelatorio" class="form-select">
+                <option value="">Todas as turmas</option>
+              </select>
+            </div>
+
+            <div class="col-md-4">
+              <label for="alunoRelatorio" class="form-label">
+                Aluno
+              </label>
+              <select id="alunoRelatorio" class="form-select" disabled>
+                <option value="">Carregando alunos...</option>
+              </select>
+            </div>
+
+            <div class="col-md-2 d-grid">
 
               <button id="gerarRelatorio" class="btn btn-primary" type="button" disabled>
 
@@ -239,9 +247,10 @@
           </div>
 
           <p class="report-muted mt-3 mb-0">
-            O relatório considera todo o histórico disponível
-            do aluno. Dados de contato privados, documentos
-            e informações de autenticação não são incluídos.
+            Sem selecionar uma turma, o relatório considera todo o histórico
+            disponível do aluno. Ao selecionar uma turma, o histórico de
+            matrículas e frequência é limitado a ela. Dados de contato privados,
+            documentos e informações de autenticação não são incluídos.
           </p>
 
         </div>

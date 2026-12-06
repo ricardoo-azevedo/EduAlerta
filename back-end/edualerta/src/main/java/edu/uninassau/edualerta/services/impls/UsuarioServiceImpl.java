@@ -34,8 +34,7 @@ public class UsuarioServiceImpl implements UsuarioServiceInterface {
   private static final SecureRandom RANDOM = new SecureRandom();
 
   private static final String CARACTERES_SENHA =
-      "abcde12345!@#";
-
+    "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ123456789!@#";
   @Override
   public UsuarioResponseDto cadastrar(UsuarioCadastroDto dto, Jwt jwt) {
 

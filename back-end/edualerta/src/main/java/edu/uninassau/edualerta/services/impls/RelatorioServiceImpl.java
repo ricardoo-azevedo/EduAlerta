@@ -1,4 +1,3 @@
-
 package edu.uninassau.edualerta.services.impls;
 
 import edu.uninassau.edualerta.config.security.UsuarioContext;
@@ -10,7 +9,6 @@ import edu.uninassau.edualerta.services.interfaces.RelatorioServiceInterface;
 import jakarta.persistence.EntityNotFoundException;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -42,9 +40,11 @@ public class RelatorioServiceImpl implements RelatorioServiceInterface {
   private final NotificacaoRepository notificacaoRepository;
   private final AcompanhamentoRepository acompanhamentoRepository;
   private final EncaminhamentoRepository encaminhamentoRepository;
+  private final TurmaRepository turmaRepository;
 
   @Override
-  public RelatorioAlunoResponseDto gerarRelatorioAluno(Long alunoId, Jwt jwt) {
+  public RelatorioAlunoResponseDto gerarRelatorioAluno(Long alunoId,
+                                                       Long turmaId, Jwt jwt) {
 
     Usuario usuario = usuarioContext.getUsuario(jwt);
 
@@ -63,8 +63,29 @@ public class RelatorioServiceImpl implements RelatorioServiceInterface {
     Aluno aluno = alunoRepository.findById(alunoId).orElseThrow(
         () -> new EntityNotFoundException("Aluno não encontrado"));
 
-    List<Matricula> matriculas =
-        matriculaRepository.findByAlunoIdOrderByDataInicioDescIdDesc(alunoId);
+    if (turmaId != null && turmaId <= 0) {
+      throw new IllegalArgumentException(
+          "O identificador da turma deve ser maior que zero");
+    }
+
+    List<Matricula> matriculas;
+
+    if (turmaId == null) {
+      matriculas =
+          matriculaRepository.findByAlunoIdOrderByDataInicioDescIdDesc(alunoId);
+    } else {
+      turmaRepository.findById(turmaId).orElseThrow(
+          () -> new EntityNotFoundException("Turma não encontrada"));
+
+      matriculas = matriculaRepository
+                       .findByAlunoIdAndTurmaIdOrderByDataInicioDescIdDesc(
+                           alunoId, turmaId);
+
+      if (matriculas.isEmpty()) {
+        throw new IllegalArgumentException(
+            "O aluno não possui matrícula na turma selecionada");
+      }
+    }
 
     List<MatriculaRelatorio> matriculasDto = new ArrayList<>();
 
@@ -87,9 +108,6 @@ public class RelatorioServiceImpl implements RelatorioServiceInterface {
       totalFechamentos += consolidada.getDto().getFechamentos().size();
     }
 
-    // A consulta retorna as matrículas da mais recente
-    // para a mais antiga. Invertemos para identificar
-    // as mudanças na ordem cronológica.
     List<Matricula> cronologicas = new ArrayList<>(matriculas);
 
     Collections.reverse(cronologicas);
@@ -109,8 +127,34 @@ public class RelatorioServiceImpl implements RelatorioServiceInterface {
                                             ar.getResponsavel().isAtivo()))
             .toList();
 
-    List<Alerta> alertasEntidade =
-        alertaRepository.listarComFiltros(alunoId, null, null, null);
+    List<Alerta> alertasEntidade;
+
+    if (turmaId == null) {
+      alertasEntidade =
+          alertaRepository.listarComFiltros(alunoId, null, null, null);
+    } else {
+      Set<Long> periodosDaTurma = new LinkedHashSet<>();
+
+      for (Matricula matricula : matriculas) {
+        fechamentoRepository
+            .findByTurmaIdAndStatusOrderByDataInicioSemanaAscIdAsc(
+                matricula.getTurma().getId(), StatusFechamento.FECHADO)
+            .stream()
+            .filter(
+                f -> !f.getDataFimSemana().isBefore(matricula.getDataInicio()))
+            .filter(
+                f
+                -> matricula.getDataFim() == null ||
+                       !f.getDataInicioSemana().isAfter(matricula.getDataFim()))
+            .map(f -> f.getPeriodoLetivo().getId())
+            .forEach(periodosDaTurma::add);
+      }
+
+      alertasEntidade = periodosDaTurma.isEmpty()
+                            ? List.of()
+                            : alertaRepository.listarPorAlunoEPeriodos(
+                                  alunoId, List.copyOf(periodosDaTurma));
+    }
 
     List<AlertaRelatorio> alertas =
         alertasEntidade.stream().map(this::consolidarAlerta).toList();

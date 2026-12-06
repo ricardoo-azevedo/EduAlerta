@@ -11,8 +11,7 @@ const paginasEduAlerta = [
   ["encaminhamentos.html", "Encaminhamentos", "bi-send-check"],
   ["acompanhamento.html", "Acompanhamentos", "bi-clipboard-heart"],
   ["relatorios.html", "Relatórios", "bi-bar-chart-fill"],
-  ["usuarios.html", "Usuários", "bi-person-gear"],
-  ["minha-conta.html", "Minha conta", "bi-person-circle"]
+  ["usuarios.html", "Usuários", "bi-person-gear"]
 ];
 
 function escaparTextoLayout(valor) {
@@ -34,7 +33,7 @@ function montarLayout() {
 
   cabecalho.innerHTML = `
     <div class="app-topbar">
-      <div class="container d-flex align-items-center justify-content-between gap-3">
+      <div class="container d-flex flex-wrap align-items-center justify-content-between gap-3">
         <div>
           <h1><i class="bi bi-mortarboard-fill me-2"></i>EduAlerta</h1>
           <p>Sistema de Monitoramento de Frequência Escolar</p>
@@ -42,9 +41,14 @@ function montarLayout() {
             ${perfilLabel}${usuario?.nome ? ` · ${escaparTextoLayout(usuario.nome)}` : ""}
           </span>
         </div>
-        <button id="sair" type="button" class="btn btn-light btn-sm">
-          <i class="bi bi-box-arrow-right me-1"></i>Sair
-        </button>
+        <div class="app-topbar-actions d-flex align-items-center gap-2 flex-shrink-0 ms-auto">
+          <a href="minha-conta.html" class="btn btn-outline-light btn-sm">
+            <i class="bi bi-person-circle me-1"></i>Minha conta
+          </a>
+          <button id="sair" type="button" class="btn btn-light btn-sm">
+            <i class="bi bi-box-arrow-right me-1"></i>Sair
+          </button>
+        </div>
       </div>
     </div>
   `;
