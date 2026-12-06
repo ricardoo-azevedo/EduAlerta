@@ -1,6 +1,6 @@
 ;window.EDUALERTA_CONFIG = {
-    supabaseUrl: "https://pjlelahkwodwzytwmbwr.supabase.co",
-    supabaseAnonKey: "sb_publishable_sH1dJWm9ZDfKzOcsEIGzvg_gWw6V0tU",
-    apiBaseUrl: "http://localhost:9000",
+    supabaseUrl: "[SUPABASE_URL]",
+    supabaseAnonKey: "[SUPABASE_ANON_KEY]",
+    apiBaseUrl: "[API_BASE_URL]",
     usuarioAtualPath: "/usuarios/me"
 };
