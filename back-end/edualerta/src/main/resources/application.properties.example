@@ -1,3 +1,4 @@
+
 # ==========================================
 # APLICACAO
 # ==========================================
@@ -8,10 +9,23 @@ server.port=9000
 # ==========================================
 # BANCO DE DADOS - SUPABASE POSTGRESQL
 # ==========================================
-spring.datasource.url=jdbc:postgresql://SEU_HOST:5432/postgres
-spring.datasource.username=SEU_USUARIO
-spring.datasource.password=SUA_SENHA
+spring.datasource.url=jdbc:postgresql://<HOST>:5432/<DATABASE>
+spring.datasource.username=<DATABASE_USERNAME>
+spring.datasource.password=${DB_PASSWORD}
 spring.datasource.driver-class-name=org.postgresql.Driver
+
+
+# ==========================================
+# FLYWAY
+# ==========================================
+spring.flyway.locations=classpath:db/migration
+spring.flyway.create-schemas=true
+spring.flyway.enabled=true
+spring.flyway.default-schema=app
+spring.flyway.schemas=app
+spring.flyway.url=${spring.datasource.url}
+spring.flyway.user=${spring.datasource.username}
+spring.flyway.password=${DB_PASSWORD}
 
 
 # ==========================================
@@ -26,17 +40,17 @@ spring.jpa.properties.hibernate.default_schema=app
 # ==========================================
 # SUPABASE AUTH / JWT
 # ==========================================
-spring.security.oauth2.resourceserver.jwt.issuer-uri=SEU_ISSUER_URI
-spring.security.oauth2.resourceserver.jwt.jwk-set-uri=SEU_JWK_SET_URI
+spring.security.oauth2.resourceserver.jwt.issuer-uri=https://<PROJECT_ID>.supabase.co/auth/v1
+spring.security.oauth2.resourceserver.jwt.jwk-set-uri=https://<PROJECT_ID>.supabase.co/auth/v1/.well-known/jwks.json
 spring.security.oauth2.resourceserver.jwt.jws-algorithms=ES256
 
 
 # ==========================================
 # SUPABASE API
 # ==========================================
-supabase.url=SEU_SUPABASE_URL
-supabase.secret-key=SUA_SECRET_KEY
-supabase.publishable-key=SUA_PUBLISHABLE_KEY
+supabase.url=https://<PROJECT_ID>.supabase.co
+supabase.secret-key=${SUPABASE_SECRET_KEY}
+supabase.publishable-key=${SUPABASE_PUBLISHABLE_KEY}
 
 
 # ==========================================
@@ -44,11 +58,12 @@ supabase.publishable-key=SUA_PUBLISHABLE_KEY
 # ==========================================
 spring.mail.host=smtp.gmail.com
 spring.mail.port=587
-spring.mail.username=SEU_EMAIL
-spring.mail.password=SUA_SENHA_DE_APP
+spring.mail.username=${MAIL_USERNAME}
+spring.mail.password=${MAIL_PASSWORD}
 
 spring.mail.properties.mail.smtp.auth=true
 spring.mail.properties.mail.smtp.starttls.enable=true
 spring.mail.properties.mail.smtp.connectiontimeout=5000
 spring.mail.properties.mail.smtp.timeout=5000
 spring.mail.properties.mail.smtp.writetimeout=5000
+
