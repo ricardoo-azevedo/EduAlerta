@@ -1084,8 +1084,6 @@ O exemplo utiliza `admin@edualerta.com` apenas como endereço ilustrativo. Ele d
 
 Após o provisionamento, o ADM poderá cadastrar as contas de `SECRETARIA` pela aplicação. Não crie o administrador diretamente apenas em `app.tb_usuario`, pois isso não cria a identidade necessária para autenticação.
 
-**Importante:** o Docker não cria o schema, as tabelas nem o usuário administrativo. Essa preparação deve ser concluída antes de iniciar os containers.
-
 ---
 
 ## Executando o projeto com Docker
