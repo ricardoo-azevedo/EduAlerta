@@ -1157,24 +1157,13 @@ docker compose up -d
 
 Esse comando reutiliza as imagens existentes e inicia os containers.
 
-### 7. Reconstrua as imagens após alterações
-
-Quando houver alterações que precisem ser incorporadas às imagens, como modificações no código do backend, dependências, Dockerfiles ou arquivos copiados para a imagem do frontend, execute:
-
-```bash
-docker compose up -d --build
-```
-
-Assim, o Docker reconstrói as imagens e inicia os containers com a nova versão.
-
-### 8. Desligue o projeto
+### 7. Desligue o projeto
 
 Quando terminar de utilizar o EduAlerta, execute na pasta principal do projeto:
 
 ```bash
 docker compose down
 ```
-
 Esse comando interrompe e remove os containers e a rede criada pelo Compose.
 
 As imagens construídas não são removidas, e os dados armazenados no Supabase permanecem preservados.
