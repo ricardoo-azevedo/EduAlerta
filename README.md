@@ -8,6 +8,15 @@ A solução permite acompanhar a trajetória escolar dos alunos, registrar aulas
 
 O sistema utiliza autenticação pelo Supabase Auth, controle de acesso por perfil e uma API REST para centralizar as regras de negócio e a persistência dos dados. A interface web integra os recursos disponíveis e apresenta indicadores consolidados para apoiar o acompanhamento da rotina escolar.
 
+## Integrantes do projeto
+
+- José Ricardo
+- Francileidy Conceição
+- Adrielly Kauany
+- Itamar Kauan
+- Pedro Cauã Vicente
+- Miguel Azevedo
+
 ## Objetivos do projeto
 
 - Centralizar o gerenciamento de alunos, turmas, matrículas e períodos letivos.
@@ -51,15 +60,6 @@ Também é possível registrar encaminhamentos relacionados aos alertas e atuali
 O painel apresenta indicadores de alunos ativos, matrículas ativas, fechamentos concluídos e alertas ativos, além de destacar alertas recentes. Esses indicadores são calculados pela interface a partir dos dados disponibilizados pela API; não há um endpoint específico de dashboard.
 
 Os relatórios individuais consolidam informações do aluno, histórico de matrículas, mudanças de turma, frequência, responsáveis, alertas, notificações, acompanhamentos e encaminhamentos. A interface permite imprimir o relatório ou utilizar a opção do navegador para salvá-lo em PDF.
-
-## Integrantes do projeto
-
-- José Ricardo
-- Francileidy Conceição
-- Adrielly Kauany
-- Itamar Kauan
-- Pedro Cauã Vicente
-- Miguel Azevedo
 
 ---
 
@@ -455,31 +455,6 @@ O exemplo é ilustrativo. O cálculo considera somente faltas não justificadas 
 - Uma nova matrícula é criada na turma de destino, com início na data da transferência.
 - A implementação utiliza bloqueio pessimista na busca do aluno durante operações de matrícula, para reduzir conflitos simultâneos sobre o histórico do mesmo aluno.
 
-### Respostas e erros da API
-
-Os controllers retornam, em linhas gerais:
-
-| Código HTTP | Significado |
-|---|---|
-| `201 Created` | Cadastro ou transferência que cria um recurso. |
-| `200 OK` | Consulta ou atualização que retorna conteúdo. |
-| `204 No Content` | Operação sem corpo de resposta, como troca de senha e desativação da própria conta. |
-| `400 Bad Request` | Argumentos inválidos, regras de negócio rejeitadas e erros de validação dos DTOs. |
-| `401 Unauthorized` | Autenticação JWT inválida ou ausente. |
-| `403 Forbidden` | Operação negada por regra de acesso ou bloqueio do usuário. |
-| `404 Not Found` | Recurso não encontrado quando a exceção correspondente é tratada. |
-
-O formato utilizado pelo `GlobalExceptionHandler` para os erros tratados é:
-
-```json
-{
-  "status": 400,
-  "mensagem": "Descrição do erro"
-}
-```
-
-A resposta de erro de autenticação produzida diretamente pelo Spring Security pode seguir o formato padrão do framework, não necessariamente o objeto `RestError`.
-
 ### Fechamentos semanais — `/fechamentos-semanais`
 
 | Método | Endpoint | Descrição |
@@ -629,6 +604,31 @@ A consolidação de frequência considera fechamentos `FECHADO` e respeita o int
 O endpoint retorna `404` quando o aluno não existe. O usuário precisa estar autenticado e possuir perfil `ADM` ou `SECRETARIA`.
 
 Na tela `relatorios.html`, o usuário seleciona um aluno e solicita a consolidação pela API. A opção de PDF utiliza `window.print()` e as regras CSS de impressão do navegador; não há geração de um arquivo PDF no backend. Na janela de impressão, o usuário pode escolher a opção de salvar como PDF.
+
+### Respostas e erros da API
+
+Os controllers retornam, em linhas gerais:
+
+| Código HTTP | Significado |
+|---|---|
+| `201 Created` | Cadastro ou transferência que cria um recurso. |
+| `200 OK` | Consulta ou atualização que retorna conteúdo. |
+| `204 No Content` | Operação sem corpo de resposta, como troca de senha e desativação da própria conta. |
+| `400 Bad Request` | Argumentos inválidos, regras de negócio rejeitadas e erros de validação dos DTOs. |
+| `401 Unauthorized` | Autenticação JWT inválida ou ausente. |
+| `403 Forbidden` | Operação negada por regra de acesso ou bloqueio do usuário. |
+| `404 Not Found` | Recurso não encontrado quando a exceção correspondente é tratada. |
+
+O formato utilizado pelo `GlobalExceptionHandler` para os erros tratados é:
+
+```json
+{
+  "status": 400,
+  "mensagem": "Descrição do erro"
+}
+```
+
+A resposta de erro de autenticação produzida diretamente pelo Spring Security pode seguir o formato padrão do framework, não necessariamente o objeto `RestError`.
 
 ### Cálculo e classificação de risco dos alertas
 
