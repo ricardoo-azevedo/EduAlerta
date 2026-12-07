@@ -47,8 +47,8 @@ public class AlertaServiceImpl implements AlertaServiceInterface {
   @Override
   @Transactional(readOnly = true)
   public List<AlertaResponseDto> listar(Long alunoId, Long periodoLetivoId,
-                                        NivelAlerta nivel,
-                                        SituacaoAlerta situacao, Jwt jwt) {
+      NivelAlerta nivel,
+      SituacaoAlerta situacao, Jwt jwt) {
 
     usuarioContext.getUsuario(jwt);
 
@@ -88,15 +88,12 @@ public class AlertaServiceImpl implements AlertaServiceInterface {
     Aluno aluno = alunoRepository.findByIdForUpdate(alunoId).orElseThrow(
         () -> new EntityNotFoundException("Aluno não encontrado"));
 
-    PeriodoLetivo periodo =
-        periodoLetivoRepository.findById(periodoLetivoId)
-            .orElseThrow(()
-                             -> new EntityNotFoundException(
-                                 "Período letivo não encontrado"));
+    PeriodoLetivo periodo = periodoLetivoRepository.findById(periodoLetivoId)
+        .orElseThrow(() -> new EntityNotFoundException(
+            "Período letivo não encontrado"));
 
-    Long faltasNaoJustificadas =
-        frequenciaSemanalRepository.somarFaltasNaoJustificadasDoAlunoNoPeriodo(
-            alunoId, periodoLetivoId, StatusFechamento.FECHADO);
+    Long faltasNaoJustificadas = frequenciaSemanalRepository.somarFaltasNaoJustificadasDoAlunoNoPeriodo(
+        alunoId, periodoLetivoId, StatusFechamento.FECHADO);
 
     Long aulasRealizadas = fechamentoDiaRepository.somarAulasDoAlunoNoPeriodo(
         alunoId, periodoLetivoId, StatusFechamento.FECHADO);
@@ -114,15 +111,14 @@ public class AlertaServiceImpl implements AlertaServiceInterface {
     if (aulasRealizadas > 0) {
 
       percentual = BigDecimal.valueOf(faltasNaoJustificadas)
-                       .multiply(BigDecimal.valueOf(100))
-                       .divide(BigDecimal.valueOf(aulasRealizadas), 2,
-                               RoundingMode.HALF_UP);
+          .multiply(BigDecimal.valueOf(100))
+          .divide(BigDecimal.valueOf(aulasRealizadas), 2,
+              RoundingMode.HALF_UP);
     }
 
-    Alerta alerta =
-        alertaRepository
-            .findByAlunoIdAndPeriodoLetivoId(alunoId, periodoLetivoId)
-            .orElse(null);
+    Alerta alerta = alertaRepository
+        .findByAlunoIdAndPeriodoLetivoId(alunoId, periodoLetivoId)
+        .orElse(null);
 
     if (percentual.compareTo(LIMITE_PREVENTIVO) < 0) {
 
@@ -130,11 +126,10 @@ public class AlertaServiceImpl implements AlertaServiceInterface {
 
         alerta.setPercentualFaltas(percentual);
         alerta.setSituacao(SituacaoAlerta.RESOLVIDO);
-
         alerta.setResolvidoManualmente(false);
 
         alerta.setMotivo(criarMotivo(percentual, faltasNaoJustificadas,
-                                     aulasRealizadas, periodo));
+            aulasRealizadas, periodo));
 
         alerta.setAtualizadoEm(LocalDateTime.now());
 
@@ -145,19 +140,32 @@ public class AlertaServiceImpl implements AlertaServiceInterface {
     }
 
     NivelAlerta nivel = percentual.compareTo(LIMITE_CRITICO) >= 0
-                            ? NivelAlerta.CRITICO
-                            : NivelAlerta.PREVENTIVO;
+        ? NivelAlerta.CRITICO
+        : NivelAlerta.PREVENTIVO;
 
     String motivo = criarMotivo(percentual, faltasNaoJustificadas,
-                                aulasRealizadas, periodo);
+        aulasRealizadas, periodo);
 
     if (alerta == null) {
 
       alerta = new Alerta(aluno, periodo, percentual, nivel, motivo);
 
-    } else if (!alerta.isResolvidoManualmente()) {
+    } else {
 
-      alerta.setSituacao(SituacaoAlerta.ATIVO);
+      boolean percentualAumentou = percentual.compareTo(alerta.getPercentualFaltas()) > 0;
+
+      if (alerta.isResolvidoManualmente()) {
+
+        if (percentualAumentou) {
+
+          alerta.setSituacao(SituacaoAlerta.ATIVO);
+          alerta.setResolvidoManualmente(false);
+        }
+
+      } else {
+
+        alerta.setSituacao(SituacaoAlerta.ATIVO);
+      }
     }
 
     alerta.setPercentualFaltas(percentual);
@@ -194,14 +202,14 @@ public class AlertaServiceImpl implements AlertaServiceInterface {
   }
 
   private String criarMotivo(BigDecimal percentual, Long faltasNaoJustificadas,
-                             Long aulasRealizadas, PeriodoLetivo periodo) {
+      Long aulasRealizadas, PeriodoLetivo periodo) {
 
     return String.format(Locale.forLanguageTag("pt-BR"),
-                         "O aluno apresenta %s%% de faltas não justificadas "
-                             + "(%d faltas em %d aulas realizadas) "
-                             + "no período letivo %s.",
-                         percentual.toPlainString(), faltasNaoJustificadas,
-                         aulasRealizadas, periodo.getNome());
+        "O aluno apresenta %s%% de faltas não justificadas "
+            + "(%d faltas em %d aulas realizadas) "
+            + "no período letivo %s.",
+        percentual.toPlainString(), faltasNaoJustificadas,
+        aulasRealizadas, periodo.getNome());
   }
 
   private AlertaResponseDto converterParaDto(Alerta alerta) {
